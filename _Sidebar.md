@@ -1,5 +1,5 @@
 # Pages
 - **[[Home]]**
 - **[[General Information]]**
-- **[[Graphics]**
+- **[[Graphics]]**
 - **[[Audio]]**
