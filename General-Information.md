@@ -9,7 +9,7 @@ Below is a detailed list of the Sharpie's hardware specs:
 - A stack pointer that, for your own convenience and sanity, lives within a raw C# `Stack`.
 - 64KB of addressable RAM space (`0x0000`-`0xFFFF`), mapped as follows:
     - 58KB (`0x0000`-`0xE7FF`) reserved for the **Cartridge ROM**. Game code, music and the sprite atlas all live here. Bank switching is not yet supported.
-    - The Sprite Atlas begins at `0xE7FF` and grows down. There can be up to 255 unique sprites, but be careful because they live in the same space as your code. See the Sprites page for more information.
+    - The Sprite Atlas begins at `0xE7FF` and grows down. There can be up to 255 unique sprites, but be careful because they live in the same space as your code. See the [[Graphics]] page for more information.
     - 2KB (`0xE800`-`0xEFFF`) reserved for **Object Attribute Memory**; This is the place where sprite entries to be drawn to the screen live. At 4 bytes/entry, this allows for 512 sprites to be drawn to the screen simultaneously, but this is subject to change in future version.
     - 2KB (`0xF000`-`0xF7FF`) reserved for **Work RAM**: Storing game variables and runtime logic should generally happen here.
     - 544 *bytes* (`0xF800` - `0xFA1F`) reserved for **Audio RAM**, which controls the Sharpie's **Audio Processing Unit**. The first 32 bytes are reserved for channel controls and the other 512 house the 128 possible music instruments.
