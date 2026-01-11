@@ -1,4 +1,4 @@
 ### Pages
-- [[Home]]
-- [[General Information]]
-- [[Graphics]]
+#### [[Home]]
+#### [[General Information]]
+#### [[Graphics]]
