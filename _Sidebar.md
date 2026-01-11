@@ -7,3 +7,7 @@
     - ### **[[Execution Loop]]**
 - ## Sharpie Runners
     - ### **[[What is a Runner?]]**
+- ## Creating Sharpie Games
+    - ### **[[Sharpie ROM Format]]**
+    - ### **[[Using the Sharpie SDK]]**
+    - ### **[[Sharpie Assembly Reference]]**
