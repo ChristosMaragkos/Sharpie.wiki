@@ -14,11 +14,16 @@ The **Attribute** byte consists of this info:
 - Bit 6: Vertical flip. If this bit is set to 1, the sprite is mirrored on the Y axis.
 - Bit 7: Horizontal flip. If this bit is set to 1, the sprite is mirrored on the X axis.
 
+**However:**
+While you technically *can* write directly to the OAM memory range, it is strongly discouraged. Use the `DRAW` instruction to define sprite entries, as it handles slot allocation, attribute caching, and ensures collisions are correctly tracked.
+
 ## The Sprite Atlas
 The Sprite Atlas is a collection of up to 256 (indexed 0-255) 8x8 pixel tiles. Due to limited ROM space, there were efforts to reduce the memory footprint of sprites as much as possible. Currently, each sprite takes up 32 bytes of memory at 4 bits per pixel, due to how color indexing works in the Sharpie (see below).
 
 ## Text
 You can also use the built-in font to draw text on the screen at no cost to your own addressable space, though with some limitations. Text is drawn on a 32x32 grid on the display, meaning there is a hard cap of 1024 characters that can simultaneously be on the screen at any given time. Text is blitted after every sprite in **OAM** is processed, so it will always be drawn over anything else. However, you can not write two characters in the same grid slot. You can also not offset text by any amount of pixels from the grid.
+
+The font is comprised of 8x8 characters that align perfectly with the display, making UI alignment a breeze.
 
 The default font color is **white**, but you are able to change it via the `ATTR` instruction (more on that in the Assembly Reference).
 
