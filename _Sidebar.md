@@ -1,4 +1,0 @@
-# Documentation
-- [[General Information]]
-- [[Graphics]]
----
