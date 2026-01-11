@@ -1,6 +1,7 @@
 # Pages
 - **[[Home]]**
-- **[[General Information]]**
-- **[[Graphics]]**
-- **[[Audio]]**
-- **[[Execution Loop]]**
+- Sharpie Architecture
+    - **[[General Information]]**
+    - **[[Graphics]]**
+    - **[[Audio]]**
+    - **[[Execution Loop]]**
