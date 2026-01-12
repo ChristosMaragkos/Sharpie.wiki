@@ -1,5 +1,5 @@
 # Pages
-- **[[Home]]**
+- ## **[[Home]]**
 - ## Sharpie Architecture
     - ### **[[General Information]]**
     - ### **[[Graphics]]**
