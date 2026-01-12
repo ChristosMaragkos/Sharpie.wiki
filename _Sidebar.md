@@ -10,4 +10,4 @@
 - ## Creating Sharpie Games
     - ### **[[Sharpie ROM Format]]**
     - ### **[[Using the Sharpie SDK]]**
-    - ### **[[Sharpie Assembly Reference]]**
+    - ### **[[Assembly Reference]]**
