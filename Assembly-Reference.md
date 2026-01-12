@@ -18,7 +18,7 @@ Sharpie uses a variable-length instruction set (1 to 4 bytes).
 ## Instruction Set Table
 The below table contains all of the instructions and their function as a quick reference. If you're planning on writing Sharpie games, I strongly suggest you keep it somewhere locally. If it's not included with your SDK binary, a copy of it will be in `/tools/Sharpie.Sdk/docs/` folder of the repository.
 
-| Opcode | Mnemonic | Arguments | Len | Description | **ALT Prefix Function** |
+| Opcode | Mnemonic | Arguments | Length | Description | **ALT Prefix Function** |
 | :---: | :---: | :---: | :---: | :--- | :--- |
 | `0x00` | **NOP** | - | 1 | No operation. | - |
 | `0x01` | **MOV** | R, R | 2 | Copy value from R2 to R1. | - |
