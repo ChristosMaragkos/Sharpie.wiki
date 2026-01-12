@@ -115,3 +115,6 @@ The `ALT` instruction (`0xFE`) is a modifier. It tells the CPU to branch into sp
 - **ALT CLS**: Performs a standard Clear Screen, but additionally **wipes OAM memory** and resets the OAM register to zero.
 - **ALT DRAW**: Allows for "OAM Slot Injection" - instead of auto-incrementing OAM, it draws a sprite to a specific, manually selected OAM slot index stored in a register.
 - **ALT Arithmetic (IADD, etc.)**: Direct-to-Memory arithmetic. Performs the operation on a value stored at the address pointed to by the register, rather than the register itself.
+
+## Further Reading
+Before writing even a single line of code, I would suggest that you read the next page: [[Assembler Tricks & Directives]]. It provides much-needed info on things that will make your life easier when writing Assembly code (which, let's be honest, you'll need), such as labels and macros.
