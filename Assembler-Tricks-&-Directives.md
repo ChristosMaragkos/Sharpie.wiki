@@ -20,7 +20,7 @@ Defines a constant. The Assembler performs a search-and-replace during lexing.
 
 ### .DB, .DW
 Inject raw bytes or words directly into the ROM.
-- `.DB $01, $02, $03` : Inserts 8-bit bytes. Aliases: `.DATA`, `.BYTES`
+- `.DB 1, 2, 3` : Inserts 8-bit values. Aliases: `.DATA`, `.BYTES`
 - `.DW $F000, $A123` : Inserts 16-bit words (automatically handled as Little-Endian).
 
 ### .STR [X] [Y] "Message" [Registers...]
