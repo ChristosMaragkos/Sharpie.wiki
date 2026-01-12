@@ -34,5 +34,13 @@ When the SDK is used with the `-f` or `--firmware` flag, it skips the `SHRP` hea
 ## Memory Mapping
 When a `.shr` file is loaded, the **ROM Data** (starting from file offset `0x40`) is mapped to memory address `$0000`. The header itself does not occupy space in the Sharpie's 64KB addressable memory; it is consumed by the Runner/BIOS during the loading process.
 
+## Runtime ROM validation
+The Sharpie BIOS is responsible for validating ROMs on load. This is done in a two-step process:
+1. The first four bytes of the ROM header are checked to ensure they form the ASCII string "SHRP".
+2. Then, the minimum BIOS version the ROM targets is checked against the current BIOS version. Should the ROM target a newer version, the ROM is considered invalid.
+
+> [!Note]
+> While I will try my absolute earnest to maintain backwards compatibility between BIOS versions, do keep in mind this is by definition a **pre-release** piece of software. Breaking changes are bound to occur as the Sharpie exits its early development phase. However, *forwards* compatibility is and will remain off the table.
+
 ## Important Note
 The current SDK defines the metadata (like the author name and title) of your ROM as hardcoded values, which means that you'd need to recompile the SDK if you'd like to change them. However, there are plans for a GUI tool to mitigate this, as well as provide tools for editing sprites and music.
