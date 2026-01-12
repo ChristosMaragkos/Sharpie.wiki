@@ -11,4 +11,4 @@
     - ### **[[Sharpie ROM Format]]**
     - ### **[[Using the Sharpie SDK]]**
     - ### **[[Assembly Reference]]**
-    - ### **[[Assember Tricks & Directives]]**
+    - ### **[[Assembler Tricks & Directives]]**
