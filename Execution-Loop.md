@@ -1,8 +1,8 @@
 # The Sharpie Execution Loop
-The Sharpie operates on a fixed-frequency heartbeat. Understanding the "Step" logic is vital for ensuring your game logic fits within the frame budget.
+The Sharpie operates on a fixed-frequency heartbeat. Understanding the logic behind it is vital for ensuring your game logic fits within the frame budget.
 
 ## The Hardware Step
-Every 1/60th of a second (approx. every 16.6ms), the Motherboard performs a "Step." The internal logic follows this exact sequence:
+Every 1/60th of a second (approx. every 16.6ms), the Motherboard performs a "Step". The internal logic follows this exact sequence:
 
 1. **CPU Burst**: The CPU is granted a window of **16,000 cycles** per frame. 
     - Because every Sharpie instruction is **single-cycle**, you can execute exactly 16,000 instructions per frame.
@@ -12,7 +12,7 @@ Every 1/60th of a second (approx. every 16.6ms), the Motherboard performs a "Ste
     - The PPU reads the OAM and constructs the frame.
     - The APU Sequencer processes the next music packet if the timer has elapsed.
 3. **Buffer Flip**: The PPU swaps the internal VRAM buffers, pushing the newly rendered frame to the display.
-4. **State Reset**: The `IsAwaitingVBlank` flag is cleared, and the CPU is primed to start the next 16,000-cycle burst.
+4. **State Reset**: The CPU is primed to start the next 16,000-cycle burst.
 
 ## Flow Control Instructions
 To keep your game running at a consistent 60FPS, you must manage your cycle budget using these flow instructions:
