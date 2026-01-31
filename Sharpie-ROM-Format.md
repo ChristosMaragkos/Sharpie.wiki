@@ -11,8 +11,7 @@ The exporter generates a headered file (unless exported as firmware). The header
 | `0x1C` | 14 bytes | **Author** | The author's name, padded with null bytes. |
 | `0x2A` | 2 bytes | **Version** | The expected BIOS/Binary format version (`ushort`). |
 | `0x2C` | 4 bytes | **Checksum** | A 32-bit bitwise NOT of the sum of all words in the ROM. |
-| `0x30` | 16 bytes | **Palette** | 16 bytes defining the initial Active Palette (values 0-31). |
-| `0x40` | 58KB | **ROM Data** | The actual binary code and sprite atlas. |
+| `0x30` | 32 bytes | **Palette** | 32 bytes defining the initial Active Palette (values 0-31). |
 
 ## Header Details
 
@@ -40,7 +39,4 @@ The Sharpie BIOS is responsible for validating ROMs on load. This is done in a t
 2. Then, the minimum BIOS version the ROM targets is checked against the current BIOS version. Should the ROM target a newer version, the ROM is considered invalid.
 
 > [!Note]
-> While I will try my absolute earnest to maintain backwards compatibility between BIOS versions, do keep in mind this is by definition a **pre-release** piece of software. Breaking changes are bound to occur as the Sharpie exits its early development phase. However, *forwards* compatibility is and will remain off the table.
-
-## Important Note
-The current SDK defines the metadata (like the author name and title) of your ROM as hardcoded values, which means that you'd need to recompile the SDK if you'd like to change them. However, there are plans for a GUI tool to mitigate this, as well as provide tools for editing sprites and music.
+> While I will try my absolute earnest to maintain backwards compatibility between BIOS versions, do keep in mind this is by definition a **pre-release** piece of software. Breaking changes are bound to occur as the Sharpie exits its early development phase. However, *forwards* compatibility is and will remain off the table. For example, v0.2 breaks compatibility with v0.1 in several ways. Sorry!
