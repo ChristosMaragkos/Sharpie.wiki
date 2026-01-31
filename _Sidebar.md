@@ -9,6 +9,7 @@
     - ### **[[What is a Runner?]]**
 - ## Creating Sharpie Games
     - ### **[[Sharpie ROM Format]]**
+    - ### **[[Bank Switching]]**
     - ### **[[Using the Sharpie SDK]]**
     - ### **[[Assembly Reference]]**
     - ### **[[Assembler Tricks & Directives]]**
