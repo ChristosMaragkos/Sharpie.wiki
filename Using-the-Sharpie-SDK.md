@@ -30,7 +30,7 @@ The `InitialPalette` array in the SDK allows you to override the first 16 slots 
 The SDK is designed to be loud when things go wrong. Common fatal errors include:
 - **Format Errors**: Attempting to load a file that does not end in `.asm`.
 - **Instruction Errors**: Using mnemonics or registers that the ISA does not recognize.
-- **Collision Errors**: Occurs when sprite definitions would collide with other data and code.
+- **Collision Errors**: Occurs when the assembler tries to write to the same address within a bank more than once.
 
 ## Future Tooling
 - **Visual Sprite Editor**: For managing 4-bit indexed color tiles, YY-CHR style.
