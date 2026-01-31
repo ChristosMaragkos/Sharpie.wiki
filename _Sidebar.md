@@ -12,4 +12,5 @@
     - ### **[[Bank Switching]]**
     - ### **[[Using the Sharpie SDK]]**
     - ### **[[Assembly Reference]]**
+    - ### **[[BIOS Calls]]**
     - ### **[[Assembler Tricks & Directives]]**
