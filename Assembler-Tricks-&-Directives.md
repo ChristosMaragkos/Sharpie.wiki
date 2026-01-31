@@ -9,12 +9,27 @@ Break your project into manageable chunks. The Assembler supports **Recursive In
 
 ### .ORG [Address]
 Forces the following code to be placed at a specific memory address. 
-- **Usage**: Use higher addresses to "jump over" gaps or reserve space for data.
+- **Usage**: Use higher addresses to "jump over" gaps or reserve space for data. Note that you can only set the address relative to the size of your current bank, so trying to jump to `$E000` within the fixed region will throw an exception.
+
+### .ENUM [Name]
+Defines an enum. Note that, in Sharpie assembly, enums are not "true" types, but rather a way to assign names to numbers like you'd do with constants. Enums, however, let you bunch related numbers together for semantic reasons. For example:
+```asm
+.ENUM PlayerState
+    Idle ; Starts at 0
+    Moving ; Every element is incremented by 1, so Moving would be 1
+    Jumping ; 2
+    Attacking ; 3
+    Dead = 0xFF ; You can also manually assign values to enum members
+.ENDENUM
+
+; Later, to reference your enum:
+LDI r0, PlayerState::Idle ; Loads 0 into r0
+```
 
 ### .DEF [Name] [Value]
 Defines a constant. The Assembler performs a search-and-replace during lexing.
 - **Example**: `.DEF PLAYER_SPEED 5`
-- **NOTE**: If you try to redefine a constant or label, the Assembler will throw a fit (and an Exception).
+- **NOTE**: If you try to redefine a constant or label, the Assembler will throw a fit.
 
 ## 2. Working with Data
 
@@ -32,7 +47,7 @@ The String directive. This is a macro that expands into:
 ## 3. The Sprite Atlas (.SPRITE)
 Because the Sharpie Atlas grows **downward** from `$E7FF`, calculating addresses manually is a nightmare.
 - **Directive**: `.SPRITE [Index]`
-- **How it works**: This sets the `CurrentAddress` to the exact start of the 32-byte block for that sprite ID. The Assembler tracks "Touched Bytes" to ensure your game code never accidentally overwrites your art.
+- **How it works**: This sets the `CurrentAddress` to the exact start of the 32-byte block for that sprite ID.
 As an example, here is a sprite definition for a copyright symbol (©) sprite:
 ```asm
 .SPRITE 0
@@ -72,8 +87,8 @@ Any word followed by a colon (`my_label:`) captures the **Current Address**.
 - **Local Branching**: Use labels for `JMP` and `CALL` instead of hardcoded addresses.
 - **Pointer Reference**: You can use `LDI R1, my_label` to load the memory address of a data block into a register for use with `LDP`.
 
-## The Overlap Guardian
-The Sharpie SDK features **overlap error detection** system. If you attempt to use `.ORG` to write code over an area already occupied by sprites or previously defined data, the build will fail. 
-> "Overlap error: Attempted to write to address 0xXXXX twice."
-
-This ensures your ROM is always "tight" and valid before it ever reaches the Runner.
+## 6. Scopes and global symbols
+By default, all symbols are scoped within the region they are placed in. For example, a label declared in the `fixed` region can be used anywhere within it but not within `bank 0`. You can control that in a few ways:
+- **Declaring symbols outside of regions:** Any symbol (enums and constants, mostly) that is declared outside of all regions is considered global and can be used from within any region.
+- **The .GLOBAL directive:** You can encase symbols and code blocks in a `.GLOBAL`/`.ENDGLOBAL` block to make any labels, constants and enums within it able to be referenced from anywhere within your code.
+- **The .SCOPE directive:** You can also do the oppposite and restrict access to symbols: A `.SCOPE`/`.ENDSCOPE` block makes labels, constants and enums only able to be referenced within that very same block.
