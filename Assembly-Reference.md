@@ -2,7 +2,7 @@
 The Sharpie Instruction Set Architecture (ISA) is a 16-bit, Little-Endian, RISC-inspired language. It is designed for simplicity, with every instruction executing in a single clock cycle. 
 
 > [!WARNING]
-> The ISA is currently in version 0.1 (Alpha). Mnemonics, opcodes, and timings are subject to change in future versions.
+> The ISA is currently in version 0.2 (Beta). Mnemonics, opcodes, and timings are subject to change in future versions.
 
 ## Registers
 The Sharpie features 16 general-purpose 16-bit registers, labeled `R0` through `R15`.
