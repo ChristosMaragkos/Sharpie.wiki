@@ -1,5 +1,5 @@
 # Sharpie Graphics
-In the Sharpie, drawing sprites to the screen is not done by directly manipulating pixels. Instead, the programmer defines sprite entries in memory (consisting of X, Y, Tile ID, Attributes - 4 bytes per entry. X and Y can be no larger than the display limit). The PPU then handles the rendering during the hardware interrupt (V-Blank).
+In the Sharpie, drawing sprites to the screen is not done by directly manipulating pixels. Instead, the programmer defines sprite entries in memory (consisting of X, Y, Tile ID, Attributes - 7 bytes per entry. X and Y can be no larger than the display limit). The PPU then handles the rendering during the hardware interrupt (V-Blank).
 
 More specifically, to make a sprite appear on your screen, you use the `DRAW` instruction to write a 7-byte OAM entry to the (now non-addressable) OAM bank:
 |Byte|Name|Description|
