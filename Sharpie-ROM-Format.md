@@ -27,6 +27,9 @@ The 16 bytes starting at `0x30` allow you to define which Master Palette colors 
 - **Boot Behavior**: Any value above 31 is ignored by the bootloader.
 - **Transparency**: Note that while you can map index 0 to any color, the hardware will still render it as transparent.
 
+> [!Note]
+> As of v0.3, initial palettes have been deprecated and exist purely for compatibility.
+
 ## Firmware Mode (.bin)
 When the SDK is used with the `-f` or `--firmware` flag, it skips the `SHRP` header entirely and outputs a raw `.bin` file. This is intended for the console's actual BIOS or low-level system testing where the "Cartridge" logic is bypassed.
 
