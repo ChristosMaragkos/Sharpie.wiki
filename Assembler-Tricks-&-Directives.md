@@ -64,7 +64,7 @@ As an example, here is a sprite definition for a copyright symbol (©) sprite:
 ## 4. Music and Note Parsing
 Don't memorize MIDI hex codes. Use the **Hash Prefix** to write music like a human (until the music editor is ready, that is):
 - `LDI R1, #C4` : Loads the MIDI index for Middle C.
-- `LDI R2, #DS3` : Loads D-Sharp in the 3rd octave.
+- `LDI R2, #D#3` : Loads D-Sharp in the 3rd octave.
 - **Supported**: A-G, # (Sharp), B (Flat), and Octaves.
 Combined with the `.DB` directive, this makes writing songs a breeze even by hand:
 ```asm
@@ -73,6 +73,11 @@ Ding: ; Format: Channel, Note, Duration (in frames), Instrument
     .DB 0, #G6, 12, 0
     .DW 0xFF, 0 ; End the song
 ```
+The sequencer is also programmable using certain values for the channel:
+- 0xFF ends the song
+- 0xFE moves back `(duration | (instrument << 8)` notes (so `.DW 0xFE, 4 moves back four notes)
+- 0xFD sets the tempo to `duration`: `0xFD, 0, 4, 0` sets it to 400%, for example.
+
 ### Different Numeric Formats
 The assembler supports multiple representations for numeric literals:
 ```asm
