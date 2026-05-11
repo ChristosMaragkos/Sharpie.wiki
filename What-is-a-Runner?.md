@@ -1,10 +1,10 @@
 # What is a Runner?
 The Sharpie "Core" is a purely logical entity. It has no window, no speakers, and no keyboard. It simply processes data. A **Runner** is a host application that wraps around the Core, providing it with the physical interfaces it needs to interact with the real world.
 
-Think of the Runner as the "Console Hardware" (the plastic shell, the ports, and the video out) and the Core as the "Silicon."
+Think of the core as the silicon and the runner as the shell, the video ports, the controllers etc.
 
 ## The Architecture of a Runner
-To create a Runner, you must provide the Sharpie with four essential drivers that implement the system's core interfaces:
+To create a Runner, you must provide Sharpie with four essential drivers that implement the system's core interfaces:
 
 ### 1. Display Output (`IDisplayOutput`)
 The PPU generates a raw frame, but the Runner decides how to show it.
@@ -38,7 +38,7 @@ A typical Runner follows this execution flow:
 5. **Cleanup**: Close the host windows and release audio devices.
 
 ## Why Build Your Own Runner?
-While the official SDK includes a RayLib-based runner, the interface-driven design allows for:
+While the official SDK includes a Raylib-based runner, the interface-driven design allows for:
 - **Mobile Runners**: Build a Sharpie runner for Android/iOS using native touch controls.
 - **Headless Runners**: Run Sharpie ROMs on a server for automated testing.
-- **Nostalgia Runners**: Build a runner that adds CRT scanlines and audio distortion for that authentic 1980s experience.
+- **Porting to other platforms**: A libretro core for Sharpie is planned.
