@@ -17,20 +17,55 @@ The **Attribute** byte consists of this info:
 - Bit 3: Background toggle - background sprites ignore collision
 - Bit 4: Alternate pallette - all colors in this sprite are offset by 16 (color 1 becomes color 17, etc.)
 
-Note: As of `v0.2`, the `ALT DRAW` instruction has been removed since it was obsolete. You can now use the `GETOAM` and `SETOAM` instructions to manipulate the cursor directly.
+### The OAM Cursor
+OAM entries are written sequentially using an internal cursor. Each `DRAW` call writes a 7-byte entry and auto-increments the cursor. You can read or set the cursor position directly with `GETOAM` and `SETOAM`.
+
+### OAM Entry Format (7 bytes)
+| Byte | Name | Description |
+|---|---|---|
+| 0-1 | X Position | Horizontal screen coordinate (0-65535, clamped to 0-255 on display) |
+| 2-3 | Y Position | Vertical screen coordinate (0-65535, clamped to 0-255 on display) |
+| 4 | Tile ID | The 8x8 sprite to draw from the sprite atlas (0-255) |
+| 5 | Attributes | Special flags (see below) |
+| 6 | Type | Sprite "type" for game logic (terrain, enemy, etc.) |
+
+The **Attribute** byte:
+- Bit 0: Horizontal flip
+- Bit 1: Vertical flip
+- Bit 2: HUD toggle — HUD sprites ignore camera movement and draw on top
+- Bit 3: Background toggle — background sprites ignore collision
+- Bit 4: Alternate palette — all colours offset by 16
 
 ## The Sprite Atlas
-The Sprite Atlas is a collection of up to 256 (indexed 0-255) 8x8 pixel tiles. Due to limited ROM space, there were efforts to reduce the memory footprint of sprites as much as possible. Currently, each sprite takes up 32 bytes of memory at 4 bits per pixel, due to how color indexing works in the Sharpie (see below).
+The Sprite Atlas is a collection of up to 256 (indexed 0-255) 8×8 pixel tiles occupying `0xC800`-`0xE7FF` (8 KiB) in cartridge ROM. It grows **downward** from `0xE7FF` — sprite 0 is at the top, sprite 255 at the bottom. Each sprite takes up 32 bytes at 4 bits per pixel.
+
+### Direct VRAM Access (LDV / STV)
+The PPU has its own 64KB **Video RAM** organised as a 256×256 byte-indexed framebuffer (one byte per pixel = a colour index). You can read and write individual pixels with `LDV` and `STV`:
+- `LDV Rx, Ry` — reads the colour index at pixel `(low(Ry), high(Ry))` into Rx.
+- `STV Rx, Ry` — writes the low byte of Rx to pixel `(low(Ry), high(Ry))`.
+
+### Blitter Modes
+The `BLITMODE` instruction controls which layers the PPU renders during V-Blank:
+- `0` — **Default**: both OAM (sprites) and the text grid.
+- `1` — **OAM-only**: sprites only, text grid skipped.
+- `2` — **Text-only**: text grid only, sprites skipped.
+- `3` — **None**: neither processed.
+
+## The Camera
+The Sharpie's internal coordinate system is 65536×65536. The camera can be moved (relatively with `CAM` or absolutely with `ALT CAM`) and is clamped to `(0,0)`-`(65280,65280)`. Only sprites within the camera's 256×256 viewport are visible on screen.
+
+## Transparency
+Colour index `0` (in the default palette) and colour index `16` (the first colour of the alternate palette) are always rendered as fully transparent pixels. The PPU automatically sets the alpha channel to 0 for these indices, regardless of palette swaps.
 
 ## Text
-You can also use the built-in font to draw text on the screen at no cost to your own addressable space, though with some limitations. Text is drawn on a 32x32 grid on the display, meaning there is a hard cap of 1024 characters that can simultaneously be on the screen at any given time. Text is blitted after every sprite in **OAM** is processed, so it will always be drawn over anything else. However, you can not write two characters in the same grid slot. You can also not offset text by any amount of pixels from the grid.
+You can also use the built-in font to draw text on the screen at no cost to your own addressable space, though with some limitations. Text is drawn on a 32×32 grid on the display, meaning there is a hard cap of 1024 characters that can simultaneously be on the screen at any given time. Text is blitted after every sprite in **OAM** is processed, so it will always be drawn over anything else. However, you can not write two characters in the same grid slot. You can also not offset text by any amount of pixels from the grid.
 
-The font is comprised of 8x8 characters that align perfectly with the display, making UI alignment a breeze.
+The font is comprised of 8×8 characters that align perfectly with the display, making UI alignment a breeze.
 
-The default font color is **white**, but you are able to change it via the `ATTR` instruction (more on that in the Assembly Reference).
+The default font colour is **white**, but you can change it via the `ATTR` instruction (more on that in the Assembly Reference).
 
-## Color Palette
-The sharpie comes with this palette baked in, and indexed 0-31:
+## Colour Palette
+The Sharpie comes with this palette baked in, indexed 0-31:
 <img width="256" height="32" alt="palette_display" src="https://github.com/user-attachments/assets/2d8b4cfc-e3ea-4345-b333-26143f33708d" />
 
-There are two active palettes: The normal and the alternative color palette. The normal color palette uses colors 0-15 and the alternative palette uses colors 16-31. You can `SWC` any of these colors at any time you want, and make sprites use the alternative palette by flipping the relevant flag in their OAM entry. However, it is important to know that **active** colors 0 and 16 are always transparent (however, color 16 on the master palette can still be used with a palette swap).
+There are two active palettes: the normal and the alternative colour palette. The normal palette uses colours 0-15 and the alternative palette uses colours 16-31. You can `SWC` any of these colours at any time, and make sprites use the alternative palette by flipping bit 4 in their OAM attribute byte. However, **active** colours 0 and 16 are always transparent.

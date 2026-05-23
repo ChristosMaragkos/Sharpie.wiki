@@ -1,21 +1,28 @@
 # Sharpie Assembly Reference
-The Sharpie Instruction Set Architecture (ISA) is a 16-bit, Little-Endian, RISC-inspired language. It is designed for simplicity, with every instruction executing in a single clock cycle. 
+
+The Sharpie Instruction Set Architecture (ISA) is a 16-bit, Little-Endian, RISC-inspired language. It is designed for simplicity, with every instruction executing in a single clock cycle.
 
 > [!WARNING]
-> The ISA is currently in version 0.2 (Beta). Mnemonics, opcodes, and timings are subject to change in future versions.
+> The ISA is currently in beta. Mnemonics, opcodes, and timings are subject to change in future versions.
 
 ## Registers
-The Sharpie features 16 general-purpose 16-bit registers, labeled `R0` through `R15`.
-- **R0 - R15**: General purpose.
+
+The Sharpie features 32 general-purpose 16-bit registers, banked into two pages of 16. By default, `R0` through `R15` are accessible. You can switch between register pages using the `FLIPR` instruction.
+
+- **R0 - R15**: General purpose (current bank).
+- **R16 - R31**: Accessed by executing `FLIPR` to swap pages.
 - **Flags**: A specialized internal register used for conditional branching (Zero, Negative, Carry, Overflow).
 - **PC**: The Program Counter (not directly addressable, manipulated via JMP/CALL).
 
 ## Instruction Encoding & Families
+
 Sharpie uses a variable-length instruction set (1 to 4 bytes).
+
 - **Family Opcodes**: For certain instructions (like `LDI` or `SONG`), the first register argument is encoded directly into the lower nibble of the opcode byte. For example, `LDI R0` is `0x20`, while `LDI R1` is `0x21`.
 - **Little-Endian**: Multi-byte values (Words) are stored and read with the Least Significant Byte first.
 
 ## Instruction Set Table
+
 The below table contains all of the instructions and their function as a quick reference. If you're planning on writing Sharpie games, I strongly suggest you keep it somewhere locally. If it's not included with your SDK binary, a copy of it will be in `/tools/Sharpie.Sdk/docs/` folder of the repository.
 
 | Opcode | Mnemonic | Arguments | Length | Description | ALT Prefix Function |
@@ -24,28 +31,32 @@ The below table contains all of the instructions and their function as a quick r
 | `0x01` | **MOV** | `R, R` | 2 | Copy value from R2 to R1. |  |
 | `0x10` | **LDM** | `R, W` | 4 | Load 16-bit word from address W to R. | Load single byte from address W. |
 | `0x11` | **LDP** | `R, R` | 2 | Load word from `[R2]` into R1. | Load single byte from `[R2]`. |
+| `0x18` | **LDV** | `R, R` | 2 | Interpret R2 as (byte Y, byte X) and read that pixel's data from VRAM into R1. |  |
+| `0x19` | **STV** | `R, R` | 2 | Interpret R2 as (byte Y, byte X) and write the low byte of R1 into that pixel in VRAM. |  |
 | `0x20n` | **LDI** | `R, W` | 3 | Load immediate word W into Rn. |  |
 | `0x30n` | **STM** | `R, W` | 3 | Store word from R to address W. | Store the low byte of R to W. |
 | `0x12` | **STP** | `R, R` | 2 | Save word from `[R1]` in the address within R2. | Store the low byte of `[R1]` in the address within R2. |
 | `0x13` | **STA** | `R, R` | 2 | Store word from R1 to the address contained in R2. | Store the low byte of R1 at the address contained in R2. |
 | `0x14` | **LDS** | `R, R` | 2 | Load word from `[SP + R2]` (signed) into R1. | Load byte from `[SP + R2]` (signed) into R1. |
 | `0x15` | **STS** | `R, R` | 2 | Store word from R1 to SP + R2 (signed). | Store the low byte of R1 SP + R2 (signed). |
-| `0x40` | **ADD** | `R, R` | 2 | R1 = R1 + R2. Updates Z, N, C, V. |  |
-| `0x41` | **SUB** | `R, R` | 2 | R1 = R1 - R2. Updates Z, N, C, V. |  |
-| `0x42` | **MUL** | `R, R` | 2 | R1 = R1 * R2. Sets C/V if result > 65535. |  |
+| `0x16` | **GETSP** | `R` | 2 | Set R1 to the value of SP |  |
+| `0x17` | **SETSP** | `R` | 2 | Set SP to the value of R1 |  |
+| `0x40` | **ADD** | `R, R` | 2 | R1 = R1 + R2. Updates Z, N, C, V. | R1 = R1 + R2 + carry. |
+| `0x41` | **SUB** | `R, R` | 2 | R1 = R1 - R2. Updates Z, N, C, V. | R1 = R1 - R2 - carry. |
+| `0x42` | **MUL** | `R, R` | 2 | R1 = R1 * R2. Sets C/V if result > 65535. Discards the high word. | R1 = R1 * R2. Emits only the high word into the result. |
 | `0x43` | **DIV** | `R, R` | 2 | R1 = R1 / R2. (Div by 0 sets Overflow/Zero). |  |
 | `0x44` | **MOD** | `R, R` | 2 | R1 = R1 % R2. |  |
 | `0x45` | **AND** | `R, R` | 2 | Bitwise AND. |  |
 | `0x46` | **OR** | `R, R` | 2 | Bitwise OR. |  |
 | `0x47` | **XOR** | `R, R` | 2 | Bitwise XOR. |  |
-| `0x48` | **SHL** | `R, R` | 2 | Logical shift left R1 by (R2 & 0xF). |  |
-| `0x49` | **SHR** | `R, R` | 2 | Logical shift right R1 by (R2 & 0xF). |  |
-| `0x4A` | **CMP** | `R, R` | 2 | Internal subtraction to set flags. |  |
-| `0x4B` | **ADC** | `R, R` | 2 | Add with Carry: R1 + R2 + C. |  |
+| `0x48` | **SHL** | `R, R` | 2 | Bitwise shift left R1 by (R2 & 0xF). | Shift right by (16 - R2) |
+| `0x49` | **SHR** | `R, R` | 2 | Bitwise shift right R1 by (R2 & 0xF). | Shift left by (16 - R2) |
+| `0x4A` | **CMP** | `R, R` | 2 | Internal subtraction to set flags. | Compare with borrow. |
 | `0x50` | **INC** | `R` | 2 | Increment register R by 1. |  |
 | `0x51` | **DEC** | `R` | 2 | Decrement register R by 1. |  |
 | `0x52` | **NOT** | `R` | 2 | Bitwise NOT (Invert all bits). |  |
 | `0x53` | **NEG** | `R` | 2 | Two's complement negation (0 - R). |  |
+| `0x54` | **PRNT** | `R` | 2 | Print character stored in register R. |  |
 | `0x60` | **IADD** | `R, B` | 3 | Add immediate byte B to R. | Add byte B to word at `[R]` in memory. |
 | `0x61` | **ISUB** | `R, B` | 3 | Subtract immediate byte B from R. | Sub byte B from word at `[R]` in memory. |
 | `0x62` | **IMUL** | `R, B` | 3 | Multiply R by immediate byte B. | Mul word at `[R]` by B in memory. |
@@ -57,13 +68,15 @@ The below table contains all of the instructions and their function as a quick r
 | `0x68` | **ICMP** | `R, B` | 3 | Compare R with immediate byte B. | Compare word at `[R]` with byte B in memory. |
 | `0x69` | **DINC** | `R` | 2 | Increment word at memory address `[R]`. |  |
 | `0x6A` | **DDEC** | `R` | 2 | Decrement word at memory address `[R]`. |  |
-| `0x70` | **JMP** | `W` | 3 | Unconditional jump to address W. |  |
-| `0x71` | **JEQ** | `W` | 3 | Jump if Zero (equal). |  |
-| `0x72` | **JNE** | `W` | 3 | Jump if Not Zero (not equal). |  |
-| `0x73` | **JGT** | `W` | 3 | Jump if Greater Than. |  |
-| `0x74` | **JLT** | `W` | 3 | Jump if Less Than. |  |
-| `0x75` | **JGE** | `W` | 3 | Jump if Greater or Equal. |  |
-| `0x76` | **JLE** | `W` | 3 | Jump if Less or Equal. |  |
+| `0x70` | **JMP** | `W` | 3 | Unconditional jump to address W. | Uses register instead of immediate word |
+| `0x71` | **JEQ** | `W` | 3 | Jump if Zero (equal). | Uses register instead of immediate word |
+| `0x72` | **JNE** | `W` | 3 | Jump if Not Zero (not equal). | Uses register instead of immediate word |
+| `0x73` | **JGT** | `W` | 3 | Jump if Greater Than. | Uses register instead of immediate word |
+| `0x74` | **JLT** | `W` | 3 | Jump if Less Than. | Uses register instead of immediate word |
+| `0x75` | **JGE** | `W` | 3 | Jump if Greater or Equal. | Uses register instead of immediate word |
+| `0x76` | **JLE** | `W` | 3 | Jump if Less or Equal. | Uses register instead of immediate word |
+| `0x4B` | **JC** | `W` | 3 | Jump if Carry. | Uses register instead of immediate word |
+| `0x4C` | **JNC** | `W` | 3 | Jump if Not Carry. | Uses register instead of immediate word |
 | `0x77` | **CALL** | `W` | 3 | Push PC+3 to stack and jump to W. | Push PC+3 to stack and jump to the address contained in R1. |
 | `0x78` | **RET** | `-` | 1 | Pop address from stack and jump back. |  |
 | `0x79` | **PUSH** | `R` | 2 | Push value in R onto stack. | Push the low byte of R onto the stack |
@@ -71,7 +84,7 @@ The below table contains all of the instructions and their function as a quick r
 | `0x7B` | **OUT_R** | `R` | 2 | Log register R to debug console. |  |
 | `0x7C` | **OUT_B** | `B` | 2 | Log immediate byte B to debug console. |  |
 | `0x7D` | **OUT_W** | `W` | 3 | Log immediate word W to debug console. |  |
-| `0x80n` | **RND** | `R, W` | 3 | Family. Random (0 to W-1) into Rn. |  |
+| `0x80n` | **RND** | `R, W` | 3 | Family. Random (0 to W-1) into Rn. | Random (0 to R2 - 1) into Rn. |
 | `0x90` | **FLIPR** | `-` | 1 | Flips between using registers 0-15 and 16-31. |  |
 | `0x91` | **CAM** | `R, R` | 2 | Relatively moves camera by the values in (rX,rY). The values in rX and rY are treated as signed. | Sets the camera position to (rX,rY) |
 | `0x92` | **GETOAM** | `R` | 2 | Copies the current value of the OAM cursor to rX. |  |
@@ -80,20 +93,22 @@ The below table contains all of the instructions and their function as a quick r
 | `0x95` | **SETSEQ** | `R` | 2 | Sets the value of the Sequencer cursor to the value in rX. Does not start playing. |  |
 | `0xA0n` | **SONG** | `R` | 1 | Family. Start music from address in Rn. |  |
 | `0xC0` | **SETCRS** | `B, B` | 3 | Set text cursor to (X, Y). | Relative Move cursor by (X, Y). |
+| `0xC3` | **CRSPOS** | `R, R` | 2 | Set text cursor to (RX, RY). | Relative Move cursor by (RX, RY). |
 | `0xD0n` | **DRAW** | `R, R, R, R` | 3 | Family. Draw sprite: X, Y, ID, Attr. & Type (Low byte -> attr, high byte -> type) |  |
 | `0xE0n` | **INSTR** | `R, B, B` | 3 | Family. Define ADSR for instrument Rn. |  |
 | `0xC1` | **OAMPOS** | `R, R, R` | 3 | Set R2, R3 to the (X, Y) coordinates of the tile at OAM`[R1]` |  |
 | `0xC2` | **SAVE** | `-` | 1 | Alerts the motherboard that a save was requested. |  |
 | `0xF0` | **OAMTAG** | `R, R` | 2 | Pack Attribute and Type bytes of OAM`[R1]` into R2. Low Endian. | Set R2 to the Tile ID of OAM`[R1]` |
 | `0xF1` | **CLS** | `R` | 2 | Clear screen with color in R and invalidate OAM entries from the current OAM cursor position. | Hard Clear: Wipe screen and reset OAM. |
-| `0xF2` | **VBLNK** | `-` | 1 | Yield CPU until next V-Blank. |  |
+| `0xF2` | **VBLNK** | `-` | 1 | Yield CPU until next V-Blank. | Yield CPU and immediately proceed to next frame (PPU does not blit). |
 | `0xF3` | **PLAY** | `R, R, R` | 3 | Play note: Channel, Note, Instrument. Cannot be retriggered by the sequencer until the note is over. |  |
 | `0xF4` | **STOP** | `R` | 2 | Stop sound on channel in R. |  |
 | `0xF5` | **INPUT** | `R, R` | 2 | Read Controller `[R1]` into R2. |  |
 | `0xF7` | **TEXT** | `B` | 2 | Draw ASCII char B at cursor. | Print Register: Interpret B as register index and draw its value. |
 | `0xF8` | **ATTR** | `B` | 2 | Set global text color/attributes. |  |
 | `0xF9` | **SWC** | `R, R` | 2 | Swap Palette: Active`[R1]` = Master`[R2]`. |  |
-| `0xFA` | **BANK** | `R` | 2 | Switch current bank to R1. |  |
+| `0xFA` | **BANK** | `R` | 2 | Switch current bank to R1. | Read current bank into R1. |
+| `0xFB` | **BLITMODE** | `R` | 2 | Set the blitter mode. 0: default - PPU processes OAM and text grid. 1: OAM-only. PPU does not process text grid. 2: Text-only. 3: neither text nor OAM are processed. Values above 3 are treated as 3. |  |
 | `0xFC` | **MUTE** | `-` | 1 | Toggle music sequencer. | Hard Silence: Stop all sound output. |
 | `0xFD` | **COL** | `R, R` | 2 | Check Collision for OAM`[R1]`, store in R2. |  |
 | `0xFE` | **ALT** | `-` | 1 | Prefix. Modifies next opcode logic. |  |
@@ -102,30 +117,108 @@ The below table contains all of the instructions and their function as a quick r
 ## Deep dive
 
 ### DRAW (0xD0 - 0xDF)
-The `DRAW` instruction is the primary way to interface with the PPU. Because it is a family opcode, the **X-Coordinate** register is encoded into the opcode itself. 
-- **Arguments**: `DRAW Rx [Ry] [R_Id] [R_Attr]`
+
+The `DRAW` instruction is the primary way to interface with the PPU. Because it is a family opcode, the **X-Coordinate** register is encoded into the opcode itself.
+
+- **Arguments**: `DRAW Rx Ry R_Id R_Attr`
 - **Side Effect**: Automatically increments the internal OAM counter.
 
 ### TEXT (0xF7)
+
 Draws a single character code to the screen at the current hardware cursor position.
+
 - **Note**: This auto-increments the horizontal cursor position.
 
+### CRSPOS (0xC3)
+
+Sets the text cursor position using **register** values instead of immediate bytes.
+
+- **Standard**: `CRSPOS Rx, Ry` — sets the cursor to `(Rx, Ry)`.
+- **ALT CRSPOS**: Performs a **relative** move (adds signed register offsets).
+
 ### SETCRS (0xC0)
-Sets the 32x32 text grid cursor position.
+
+Sets the 32x32 text grid cursor position using immediate bytes.
+
 - **Standard**: Sets absolute X and Y coordinates.
-- **ALT SETCRS**: Performs a **relative** move (adds signed offsets to the current cursor position).
+- **ALT SETCRS**: Performs a **relative** move (adds signed offsets).
+
+### PRNT (0x54)
+
+Draws a character from a register value at the current hardware cursor position.
+
+- Unlike `TEXT` (which takes an immediate byte), `PRNT` reads the character code from a register.
+- Useful for printing dynamic values like scores.
+
+### LDV / STV (0x18 - 0x19)
+
+Direct VRAM access for pixel-level manipulation.
+
+- **LDV Rx, Ry**: Interprets Ry as (byte Y, byte X) and reads that pixel's colour index from VRAM into Rx.
+- **STV Rx, Ry**: Interprets Ry as (byte Y, byte X) and writes the low byte of Rx into that pixel in VRAM.
+- The Sharpie's VRAM is a 256×256 byte-indexed framebuffer.
+
+### GETSP / SETSP (0x16 - 0x17)
+
+Stack pointer access.
+
+- **GETSP Rx**: Reads the current stack pointer into Rx.
+- **SETSP Rx**: Sets the stack pointer to the value in Rx.
+
+### JC / JNC (0x4B - 0x4C)
+
+Carry-based conditional jumps.
+
+- **JC**: Jumps if the Carry flag is set.
+- **JNC**: Jumps if the Carry flag is **not** set.
+- Useful after arithmetic operations or comparisons that set the Carry flag.
+
+### BLITMODE (0xFB)
+
+Controls what the PPU renders during V-Blank.
+
+- `0`: **Default** — processes both OAM (sprites) and the text grid.
+- `1`: **OAM-only** — sprites are drawn, but the text grid is skipped.
+- `2`: **Text-only** — only the text grid is drawn, sprites are skipped.
+- `3`: **None** — neither sprites nor text are processed (useful for transitions or debug modes).
 
 ### COL (0xFD)
+
 Check Collision. Checks if a sprite at a specific OAM slot is colliding with any other active sprite. Returns the index of the first collider found into the destination register.
 
 ### The ALT instruction
-The `ALT` instruction (`0xFE`) is a modifier. It tells the CPU to perform the next instruction differently. Here are a few examples:
 
-### Common ALT Modifications:
+The `ALT` instruction (`0xFE`) is a modifier. It tells the CPU to perform the next instruction differently. The table above lists ALT behaviour for each instruction; here's a summary of common modifications:
+
+#### Load / Store
+
 - **ALT LDM/LDP**: Performs an 8-bit (Byte) load instead of a 16-bit (Word) load.
-- **ALT STM**: Performs an 8-bit store (lowest byte of the register) to memory.
-- **ALT CLS**: Performs a standard Clear Screen, but additionally **wipes OAM memory** and resets the OAM register to zero.
+- **ALT STM/STP/STA/STS**: Performs an 8-bit store (lowest byte of the register) to memory.
+
+#### Arithmetic
+
+- **ALT ADD**: Add with carry (`R1 = R1 + R2 + C`)
+- **ALT SUB**: Subtract with borrow (`R1 = R1 - R2 - C`)
+- **ALT MUL**: Emits only the high word of the multiplication result (for 32-bit math).
+- **ALT SHL**: Shifts **right** by `(16 - R2)` — an effective left-rotate through the carry.
+- **ALT SHR**: Shifts **left** by `(16 - R2)` — an effective right-rotate through the carry.
+- **ALT CMP**: Compare with borrow.
 - **ALT + Immediate Arithmetic (IADD, etc.)**: Direct-to-Memory arithmetic. Performs the operation on a value stored at the address pointed to by the register, rather than the register itself (in C terms: `*ptr += value`).
 
+#### Jump / Call
+
+- **ALT JMP/JEQ/JNE/JGT/JLT/JGE/JLE/JC/JNC**: Uses a register value as the jump target instead of an immediate word.
+- **ALT CALL**: Pushes `PC+3` and jumps to the address contained in R1.
+
+#### Misc
+
+- **ALT CLS**: Wipes OAM memory and resets the OAM register to zero in addition to clearing the screen.
+- **ALT VBLNK**: Yields the CPU and immediately proceeds to the next frame, but the PPU does **not** blit (useful for headless logic).
+- **ALT BANK**: Reads the current bank number into R1 instead of switching.
+- **ALT RND**: Uses a register bound instead of an immediate word: `Random(0, R2 - 1)`.
+- **ALT MUTE**: Hard silences all sound output (instead of toggling).
+
 ## Further Reading
+
 Before writing even a single line of code, I would suggest that you read the next page: [[Assembler Tricks & Directives]]. It provides much-needed info on things that will make your life easier when writing Assembly code (which, let's be honest, you'll need), such as labels and macros.
+

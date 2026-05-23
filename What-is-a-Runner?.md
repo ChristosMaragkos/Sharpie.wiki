@@ -25,17 +25,25 @@ The Runner maps real-world inputs into the Sharpie's 8-button controller format.
 ### 4. Debug Output (`DebugOutput`)
 A specialized channel for the console to send log messages back to the host. This is vital for the **Development Runner** to display stack traces or memory warnings without interfering with the game screen. This is done with specific assembly instructions and printing to the console occurs at the end of every frame so performance is not thrown out the window.
 
+### 5. Save Handler (`ISaveHandler`)
+Handles persistent save data for the cartridge. When a game uses the `SAVE` instruction, the Motherboard fires a `SaveRequested` event. The Runner must:
+- Listen for the save request on `SharpieConsole.SaveRequested`.
+- Read the 512-byte SRAM region via `SharpieConsole.SaveRam` and write it to disk as `<rom_name>.sav`.
+- On cartridge load, check for an existing `.sav` file and pass it to `SharpieConsole.LoadSaveData()`.
+
 ## The Lifecycle of a Runner
 A typical Runner follows this execution flow:
 
 1. **Initialization**: Initialize the Graphics and Audio devices on the host machine.
-2. **Setup**: Instantiate the `SharpieConsole` and load the **BIOS** binary.
-3. **Cartridge Loading**: Load a `.shr` file (a raw byte array) into the Core.
-4. **The Main Loop**: 
-    - Call `Step()` at 60Hz.
-    - Fetch the video buffer using `GetVideoBuffer()` and draw it to the window.
-    - Handle any debug messages with `LogAll()`.
-5. **Cleanup**: Close the host windows and release audio devices.
+2. **Setup**: Instantiate the `SharpieConsole` and load the **BIOS** binary via `LoadBios()`.
+3. **Cartridge Loading**: Load a `.shr` file into the Core via `LoadCartridge()`. Optionally load `.sav` data.
+4. **The Main Loop (60Hz)**: 
+    - Call `Step()` to execute one frame (16,000 cycles + V-Blank).
+    - Fetch the video buffer with `GetVideoBuffer()` and draw it to the window.
+    - Fill the audio buffer using `FillAudioBufferRange()`.
+    - Flush any debug messages with `LogAll()`.
+5. **Save Handling**: On `SaveRequested`, persist the SRAM region to disk.
+6. **Cleanup**: Close host windows, release audio devices.
 
 ## Why Build Your Own Runner?
 While the official SDK includes a Raylib-based runner, the interface-driven design allows for:

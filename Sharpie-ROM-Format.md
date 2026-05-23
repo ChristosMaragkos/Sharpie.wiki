@@ -22,7 +22,7 @@ Every valid Sharpie ROM must start with the bytes `53 48 52 50` (`SHRP`). If the
 The SDK calculates a 32-bit checksum by summing the 16-bit words of your code and performing a bitwise `NOT` on the result. While the current hardware core doesn't enforce this for execution, it's there for the sake of "authenticity" and you, the developer, can use it to make sure your ROM hasn't been corrupted.
 
 ### 3. Initial Palette Override
-The 16 bytes starting at `0x30` allow you to define which Master Palette colors the console should use immediately upon boot. 
+The 32 bytes starting at `0x30` allow you to define which Master Palette colors the console should use immediately upon boot. 
 - **Valid values**: 0 through 31.
 - **Boot Behavior**: Any value above 31 is ignored by the bootloader.
 - **Transparency**: Note that while you can map index 0 to any color, the hardware will still render it as transparent.
@@ -34,7 +34,7 @@ The 16 bytes starting at `0x30` allow you to define which Master Palette colors 
 When the SDK is used with the `-f` or `--firmware` flag, it skips the `SHRP` header entirely and outputs a raw `.bin` file. This is intended for the console's actual BIOS or low-level system testing where the "Cartridge" logic is bypassed.
 
 ## Memory Mapping
-When a `.shr` file is loaded, the **ROM Data** (starting from file offset `0x40`) is mapped to memory address `$0000`. The header itself does not occupy space in the Sharpie's 64KB addressable memory; it is consumed by the Runner/BIOS during the loading process.
+When a `.shr` file is loaded, the **ROM Data** (starting from file offset `0x50`) is mapped to memory address `$0000`. The header itself does not occupy space in the Sharpie's 64KB addressable memory; it is consumed by the Runner/BIOS during the loading process.
 
 ## Runtime ROM validation
 The Sharpie BIOS is responsible for validating ROMs on load. This is done in a two-step process:

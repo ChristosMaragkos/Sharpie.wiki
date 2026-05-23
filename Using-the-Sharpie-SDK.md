@@ -1,37 +1,59 @@
 # Using the Sharpie SDK
-The Sharpie SDK is the bridge between your raw source code and a playable cartridge. It consists of an Assembler to handle logic, an Exporter to package the metadata, and a validation layer to ensure your game doesn't violate the laws of the Sharpie hardware.
+The Sharpie SDK is the bridge between your source code and a playable cartridge. It consists of an Assembler, a C Compiler, and an Exporter — plus a PNG-to-sprite converter.
 
-## The Build Process
-When you run the SDK, it performs several operations in a specific sequence to ensure the integrity of the resulting `.shr` file:
+## Supported Inputs
 
-1. **Assembly**: The `Assembler` reads your `.asm` file, translates mnemonics into machine code, and maps labels to their respective memory addresses. At this stage, scopes are resolved, symbols (like enums, constants and labels) are inlined and regions get their address offsets calculated.
-2. **Metadata Injection**: The `Exporter` attaches the header containing the Magic Number (`SHRP`), your Title, and Author name.
+| Extension | Pipeline |
+|---|---|
+| `.asm` | Assembled directly into a ROM. |
+| `.c` | Compiled to Sharpie assembly, then assembled into a ROM. |
+| `.png` | Converted to Sharpie sprite data (assembly or C output). |
+
+Multiple `.c` or `.png` files can be processed in a single invocation.
+
+## Build Process
+1. **Compilation** (C only): The C compiler translates `.c` source into Sharpie assembly.
+2. **Assembly**: The Assembler reads `.asm` (or the C compiler's output), translates mnemonics into machine code, resolves labels and scopes, and calculates region offsets.
+3. **Metadata Injection**: The Exporter attaches the header (Magic Number `SHRP`, Title, Author).
 4. **Checksum Calculation**: A 32-bit checksum is generated from the ROM data and written to the header.
 
-## Command Line Interface (CLI)
-The SDK can also be used in CLI mode with these arguments:
+## CLI Reference
+```
+sharpie <inputs...> [options]
+```
 
 | Flag | Long Form | Description |
 |---|---|---|
-| `-i` | `--input` | **Required.** The path to your `.asm` source file. |
-| `-o` | `--output` | The output filename. Automatically appends `.shr` or `.bin`. |
-| `-f` | `--firmware` | Skips the SHRP header and exports as a raw binary. |
-| `-a`| `--author`| Defines the author's name|
-| `-t| `--title`| Defines the ROM title|
-| `-h` | `--help` | Displays the help cheat-sheet. |
+| (positional) | | One or more `.asm`, `.c`, or `.png` input files. |
+| `-o` | `--output` | Output file path. Automatically appends `.shr` or `.bin`. |
+| `-O` | `--optimize` | Enable C compiler optimizations. |
+| `-S` | `--asm-only` | Stop after C compilation; emit `.asm` text instead of a ROM. |
+| | `--allow-long` | Enable support for 32-bit integers in C. |
+| `-f` | `--firmware` | Skip the SHRP header and export as a raw `.bin`. |
+| `-t` | `--title` | ROM title (default: "Untitled"). |
+| `-a` | `--author` | ROM author (default: "Anonymous"). |
+| `-h` | `--help` | Show help. |
 
-**Example:**
-`Sharpie.Sdk.exe -i project/main.asm -o builds/my_game`
+### Notes
+- `-f` cannot be used with `-t` or `-a`.
+- `-O` and `-S` only apply to `.c` input; they are rejected for `.asm`.
+- `-S` and `-O` can be combined (`-OS` or `-SO`).
+- PNG conversion ignores `-t`, `-a`, and `-f`.
 
-### Initial Palette Configuration
-The `InitialPalette` array in the SDK allows you to override the first 16 slots of the Master Palette. For example, setting the first index to `0x02` will make the first active color reference the Master Palette's red index upon boot (though that's still color 0 which will always be transparent).
+**Examples:**
+```sh
+sharpie project/main.asm -o builds/my_game
+sharpie src/main.c -O -o game.shr
+sharpie sprites/*.png -o assets/
+sharpie src/main.c -S --allow-long -o output.asm
+```
 
 ## Error Handling
-The SDK is designed to be loud when things go wrong. Common fatal errors include:
-- **Format Errors**: Attempting to load a file that does not end in `.asm`.
-- **Instruction Errors**: Using mnemonics or registers that the ISA does not recognize.
-- **Collision Errors**: Occurs when the assembler tries to write to the same address within a bank more than once.
+The SDK is designed to be loud when things go wrong. Common errors include:
+- **Format Errors**: Input file does not end in `.asm`, `.c`, or `.png`.
+- **Instruction Errors**: Mnemonics or registers the ISA does not recognise.
+- **Collision Errors**: The assembler tries to write to the same address within a bank more than once.
 
 ## Future Tooling
-- **Visual Sprite Editor**: For managing 4-bit indexed color tiles, YY-CHR style.
+- **Visual Sprite Editor**: For managing 4-bit indexed colour tiles, YY-CHR style.
 - **Music Tracker**: For composing sequences compatible with the APU's 4-byte packet format.
