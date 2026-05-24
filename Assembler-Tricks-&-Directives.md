@@ -38,6 +38,13 @@ Inject raw bytes or words directly into the ROM.
 - `.DB 1, 2, 3` : Inserts 8-bit values. Aliases: `.DATA`, `.BYTES`
 - `.DW $F000, $A123` : Inserts 16-bit words (automatically handled as Little-Endian).
 
+### .PAD
+You may also insert a large amount of zeroes into the ROM (such as to make space for a lookup table) using `.PAD <n>`
+as such:
+```asm
+.PAD 128 ; Inserts 128 zeroes
+```
+
 ### .STR [X] [Y] "Message" [Registers...]
 The String directive. This is a macro that expands into:
 1. A `SETCRS` instruction to move the cursor to (X, Y).
