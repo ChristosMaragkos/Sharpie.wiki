@@ -36,6 +36,8 @@ The **Attribute** byte:
 - Bit 3: Background toggle — background sprites ignore collision
 - Bit 4: Alternate palette — all colours offset by 16
 
+Note that using the `CLS` instruction (`clear_screen` in C) does not also clear all OAM entries. `CLS` invalidates all OAM entries from the current position of the OAM cursor onward, so you can keep sprites that are always drawn at the start of OAM (such as scenery) but erase and redraw sprites that move (like enemies). If you want to wipe OAM completely, use `ALT CLS` (`clear_screen_and_oam`).
+
 ## The Sprite Atlas
 The Sprite Atlas is a collection of up to 256 (indexed 0-255) 8×8 pixel tiles occupying `0xC800`-`0xE7FF` (8 KiB) in cartridge ROM. It grows **downward** from `0xE7FF` — sprite 0 is at the top, sprite 255 at the bottom. Each sprite takes up 32 bytes at 4 bits per pixel.
 
