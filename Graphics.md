@@ -8,7 +8,7 @@ More specifically, to make a sprite appear on your screen, you use the `DRAW` in
 |2-3|Y Position|The vertical screen coordinate (0-255)|
 |4|Tile ID|The ID of the 8x8 sprite to be drawn from the sprite atlas (0-255)|
 |5|Attributes|Special flags (see below)|
-|6|Type|The sprite "type" you can use to know whether a sprite is terrain, an enemy, etc.|
+|6|Metadata|A single byte of arbitrary metadata you can attach to sprites and use as you wish|
 
 The **Attribute** byte consists of this info:
 - Bit 0: Horizontal flip
